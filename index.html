@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEI Finance Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #00e5a0;
+    --accent2: #ff5c5c;
+    --accent3: #f5c842;
+    --text: #f0f0f0;
+    --muted: #777;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 24px 12px;
+    gap: 24px;
+  }
+
+  /* ── PHONE SHELL ── */
+  .phone {
+    width: 375px;
+    min-width: 375px;
+    background: var(--surface);
+    border-radius: 48px;
+    border: 12px solid #111;
+    box-shadow: 0 0 0 1px #333, 0 40px 80px rgba(0,0,0,.7);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* status bar */
+  .status-bar {
+    background: #111;
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: #aaa;
+  }
+
+  /* scrollable content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 100px;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* ── HEADER ── */
+  .app-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .app-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -1px; }
+  .app-header h1 span { color: var(--accent); }
+  .app-header .tag {
+    font-size: 9px;
+    font-family: var(--font-mono);
+    background: var(--accent);
+    color: #000;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: .5px;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .2s;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── BALANCE CARD ── */
+  .balance-section { padding: 16px; }
+  .balance-card {
+    background: linear-gradient(135deg, #00e5a0 0%, #00b37d 100%);
+    border-radius: 24px;
+    padding: 22px;
+    color: #000;
+    position: relative;
+    overflow: hidden;
+  }
+  .balance-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,.15);
+    border-radius: 50%;
+  }
+  .balance-card .label {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    opacity: .7;
+    text-transform: uppercase;
+  }
+  .balance-card .amount {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin: 4px 0 12px;
+    font-family: var(--font-mono);
+    transition: all .3s;
+  }
+  .balance-card.negative { background: linear-gradient(135deg, #ff5c5c 0%, #c43b3b 100%); color: #fff; }
+
+  /* mini stats row */
+  .mini-stats { display: flex; gap: 10px; margin-top: 16px; }
+  .mini-stat {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .mini-stat .ms-label { font-size: 9px; font-family: var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .mini-stat .ms-val { font-size: 16px; font-weight: 700; margin-top: 3px; font-family: var(--font-mono); }
+  .ms-val.green { color: var(--accent); }
+  .ms-val.red { color: var(--accent2); }
+
+  /* ── TRANSACTION LIST ── */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 16px 8px;
+  }
+  .section-header h2 { font-size: 14px; font-weight: 700; }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 8px;
+    color: var(--muted);
+  }
+
+  .tx-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+
+  .tx-empty {
+    text-align: center;
+    padding: 40px 20px;
+    border: 2px dashed var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+  }
+  .tx-empty .icon { font-size: 36px; margin-bottom: 8px; }
+  .tx-empty p { font-size: 12px; }
+
+  .tx-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: slideIn .25s ease-out;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .tx-left { display: flex; align-items: center; gap: 12px; }
+  .tx-icon {
+    width: 40px; height: 40px;
+    background: var(--surface);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    border: 1px solid var(--border);
+  }
+  .tx-name { font-size: 13px; font-weight: 600; }
+  .tx-date { font-size: 10px; font-family: var(--font-mono); color: var(--muted); margin-top: 2px; }
+  .tx-right { text-align: right; }
+  .tx-val { font-size: 14px; font-weight: 700; font-family: var(--font-mono); }
+  .tx-val.debit { color: var(--accent2); }
+  .tx-val.credit { color: var(--accent); }
+  .tx-type {
+    font-size: 9px; font-family: var(--font-mono);
+    padding: 1px 6px; border-radius: 4px; margin-top: 3px;
+    display: inline-block;
+  }
+  .tx-type.debit  { background: rgba(255,92,92,.15); color: var(--accent2); }
+  .tx-type.credit { background: rgba(0,229,160,.15); color: var(--accent); }
+
+  /* ── CLIENT CARD ── */
+  .client-section { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .client-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .client-card .cc-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .avatar {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--accent), #007a5a);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: #000;
+  }
+  .client-name { font-size: 16px; font-weight: 700; }
+  .client-id { font-size: 10px; font-family: var(--font-mono); color: var(--muted); }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .info-item .info-label {
+    font-size: 9px; font-family: var(--font-mono); text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted); margin-bottom: 2px;
+  }
+  .info-item .info-val { font-size: 12px; font-weight: 600; }
+
+  .purchase-card {
+    background: linear-gradient(135deg, rgba(0,229,160,.08), rgba(0,179,125,.04));
+    border: 1px solid rgba(0,229,160,.2);
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .purchase-card h3 {
+    font-size: 11px; font-family: var(--font-mono); text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--accent); margin-bottom: 12px;
+  }
+  .purchase-row { display: flex; justify-content: space-between; align-items: center; }
+  .purchase-row .item-name { font-size: 15px; font-weight: 700; }
+  .purchase-row .item-val { font-size: 20px; font-weight: 800; font-family: var(--font-mono); color: var(--accent); }
+  .purchase-meta { margin-top: 8px; font-size: 10px; font-family: var(--font-mono); color: var(--muted); }
+
+  /* ── FAB ── */
+  .fab {
+    position: absolute;
+    bottom: 20px; right: 20px;
+    background: var(--accent);
+    color: #000;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: none;
+    font-size: 28px;
+    font-weight: 300;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,229,160,.35);
+    transition: transform .15s, box-shadow .15s;
+    z-index: 40;
+  }
+  .fab:hover { transform: scale(1.08); }
+  .fab:active { transform: scale(.95); }
+
+  /* ── DRAWER ── */
+  .drawer-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 50;
+    display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+  .drawer {
+    width: 100%;
+    background: var(--surface);
+    border-radius: 28px 28px 0 0;
+    padding: 20px;
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+    border-top: 1px solid var(--border);
+  }
+  .drawer-overlay.open .drawer { transform: translateY(0); }
+
+  .drawer-handle {
+    width: 40px; height: 4px;
+    background: var(--border); border-radius: 2px; margin: 0 auto 20px;
+  }
+  .drawer-title {
+    font-size: 18px; font-weight: 800; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .drawer-title button {
+    background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1;
+  }
+
+  .field-group { margin-bottom: 14px; }
+  .field-label {
+    display: block; font-size: 9px; font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 6px;
+  }
+  .field-row { display: flex; gap: 10px; }
+  .field-row .field-group { flex: 1; margin-bottom: 0; }
+
+  input, select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  .type-toggle { display: flex; gap: 8px; margin-bottom: 14px; }
+  .type-btn {
+    flex: 1; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: none; color: var(--muted); font-family: var(--font-display);
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s;
+  }
+  .type-btn.active.debit  { background: rgba(255,92,92,.15); border-color: var(--accent2); color: var(--accent2); }
+  .type-btn.active.credit { background: rgba(0,229,160,.15); border-color: var(--accent); color: var(--accent); }
+
+  .btn-confirm {
+    width: 100%; padding: 15px; border-radius: 18px; border: none;
+    background: var(--accent); color: #000;
+    font-family: var(--font-display); font-size: 15px; font-weight: 800;
+    cursor: pointer; margin-top: 6px;
+    transition: opacity .2s, transform .15s;
+    box-shadow: 0 4px 20px rgba(0,229,160,.3);
+  }
+  .btn-confirm:active { transform: scale(.97); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 14px;
+    z-index: 30;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; color: var(--muted); font-size: 9px;
+    font-family: var(--font-mono); letter-spacing: .5px;
+    transition: color .2s;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; }
+
+  /* ── RIGHT PANEL (desktop guide) ── */
+  .guide {
+    width: 280px;
+    min-width: 280px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+    height: fit-content;
+    position: sticky;
+    top: 24px;
+  }
+  .guide h3 { font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: -.3px; margin-bottom: 16px; }
+  .step {
+    display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start;
+  }
+  .step-num {
+    width: 24px; height: 24px; min-width: 24px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; font-family: var(--font-mono); color: var(--accent);
+  }
+  .step-text { font-size: 12px; line-height: 1.5; color: #ccc; }
+  .step-text strong { color: var(--text); }
+
+  .xml-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #aaa;
+    line-height: 1.7;
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+  .xml-block .tag { color: var(--accent); }
+  .xml-block .val { color: var(--accent3); }
+
+  @media (max-width: 720px) {
+    body { flex-direction: column; align-items: center; }
+    .guide { width: 100%; max-width: 375px; position: static; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ PHONE ══════════════ -->
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span>▲▲▲</span><span>5G</span><span>▮▮▮▯</span>
+    </div>
+  </div>
+
+  <!-- App Header -->
+  <div class="app-header">
+    <div>
+      <h1>MEI Finance<span>.</span></h1>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--font-mono)">Gestão de Gastos</p>
+    </div>
+    <span class="tag">PROTÓTIPO v2</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('dashboard')">Dashboard</div>
+    <div class="tab" onclick="switchTab('cliente')">Cliente</div>
+    <div class="tab" onclick="switchTab('relatorio')">Relatório</div>
+  </div>
+
+  <!-- Scrollable Content -->
+  <div class="content">
+
+    <!-- ── VIEW: DASHBOARD ── -->
+    <div id="view-dashboard" class="view active">
+
+      <div class="balance-section">
+        <div class="balance-card" id="balanceCard">
+          <div class="label">SALDO DISPONÍVEL</div>
+          <div class="amount" id="saldoDisplay">R$ 0,00</div>
+          <div style="font-size:11px;font-family:var(--font-mono);opacity:.6" id="txCount">0 lançamentos</div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="ms-label">Entradas</div>
+            <div class="ms-val green" id="totalCreditos">R$ 0,00</div>
+          </div>
+          <div class="mini-stat">
+            <div class="ms-label">Saídas</div>
+            <div class="ms-val red" id="totalDebitos">R$ 0,00</div>
+          </div>
+          <div class="mini-stat">
+            <div class="ms-label">Itens</div>
+            <div class="ms-val" id="qtyItems" style="color:var(--accent3)">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Últimos Lançamentos</h2>
+        <span class="badge" id="badgeCount">0</span>
+      </div>
+
+      <div class="tx-list" id="txList">
+        <div class="tx-empty" id="txEmpty">
+          <div class="icon">💸</div>
+          <p>Nenhum lançamento ainda.</p>
+          <p style="margin-top:4px;font-size:10px">Use o botão <strong>+</strong> abaixo.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: CLIENTE ── -->
+    <div id="view-cliente" class="view">
+      <div class="client-section">
+
+        <div class="client-card">
+          <div class="cc-header">
+            <div class="avatar" id="clientAvatar">T</div>
+            <div>
+              <div class="client-name" id="clientNome">Tanmay Patil</div>
+              <div class="client-id" id="clientId">MEI · #TP-2026</div>
+            </div>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Contato</div>
+              <div class="info-val" id="clientTel">1234567890</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Email</div>
+              <div class="info-val" id="clientEmail" style="font-size:10px">tanmaypatil@xyz.com</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Cidade</div>
+              <div class="info-val" id="clientCidade">Bangalore</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Estado / CEP</div>
+              <div class="info-val" id="clientEstado">Karnataka · 560212</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="purchase-card">
+          <h3>📦 Última Compra (XML)</h3>
+          <div class="purchase-row">
+            <div class="item-name" id="purchaseItem">Gasolina</div>
+            <div class="item-val" id="purchaseValor">R$ 200,00</div>
+          </div>
+          <div class="purchase-meta" id="purchaseData">Data: 05/05/2026</div>
+          <div style="margin-top:14px">
+            <button class="btn-confirm" onclick="importarCompraXML()" style="font-size:13px;padding:12px">
+              ⬇ Importar esta compra para o Dashboard
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit client form -->
+        <div class="client-card" style="margin-top:4px">
+          <h3 style="font-size:11px;font-family:var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">✏ Editar Dados do Cliente</h3>
+          <div class="field-group">
+            <label class="field-label">Nome Completo</label>
+            <input type="text" id="editNome" placeholder="Nome Sobrenome">
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Contato</label>
+              <input type="text" id="editTel" placeholder="Telefone">
+            </div>
+            <div class="field-group">
+              <label class="field-label">CEP</label>
+              <input type="text" id="editCep" placeholder="00000-000">
+            </div>
+          </div>
+          <div class="field-group" style="margin-top:10px">
+            <button class="btn-confirm" onclick="salvarCliente()" style="font-size:13px;padding:12px">
+              Salvar Alterações
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── VIEW: RELATÓRIO ── -->
+    <div id="view-relatorio" class="view">
+      <div style="padding:16px">
+
+        <div class="client-card" style="margin-bottom:12px">
+          <div style="font-size:10px;font-family:var(--font-mono);color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px">📊 Resumo Mensal</div>
+          <div id="resumoMensal" style="font-size:13px;color:var(--muted)">Nenhum lançamento registrado.</div>
+        </div>
+
+        <div class="client-card">
+          <div style="font-size:10px;font-family:var(--font-mono);color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px">🗂 Todos os Lançamentos</div>
+          <div id="relatorioLista" style="font-size:12px;color:var(--muted)">Sem dados.</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <button class="btn-confirm" onclick="exportarJSON()" style="font-size:12px;padding:12px">
+            📤 Exportar dados (JSON)
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- FAB -->
+  <button class="fab" onclick="openDrawer()" title="Novo lançamento">+</button>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </div>
+    <div class="nav-item" id="nav-cliente" onclick="switchTab('cliente')">
+      <span class="nav-icon">👤</span>
+      <span>Cliente</span>
+    </div>
+    <div class="nav-item" id="nav-relatorio" onclick="switchTab('relatorio')">
+      <span class="nav-icon">📊</span>
+      <span>Relatório</span>
+    </div>
+  </div>
+
+  <!-- Drawer: Novo Lançamento -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawerOutside(event)">
+    <div class="drawer" onclick="event.stopPropagation()">
+      <div class="drawer-handle"></div>
+      <div class="drawer-title">
+        Novo Lançamento
+        <button onclick="closeDrawer()">×</button>
+      </div>
+
+      <div class="type-toggle">
+        <button class="type-btn active debit" id="btnDebit" onclick="setType('debit')">↓ Débito</button>
+        <button class="type-btn credit" id="btnCredit" onclick="setType('credit')">↑ Crédito</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Descrição</label>
+        <input type="text" id="inDesc" placeholder="Ex: Compra de insumos">
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Valor (R$)</label>
+          <input type="number" id="inValor" placeholder="0,00" inputmode="decimal" step="0.01">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Data</label>
+          <input type="date" id="inData">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Categoria</label>
+        <select id="inCategoria">
+          <option value="⛽ Combustível">⛽ Combustível</option>
+          <option value="📦 Estoque">📦 Estoque</option>
+          <option value="💻 Tecnologia">💻 Tecnologia</option>
+          <option value="🏢 Aluguel">🏢 Aluguel</option>
+          <option value="💡 Utilidades">💡 Utilidades</option>
+          <option value="👥 Serviços">👥 Serviços</option>
+          <option value="💰 Receita">💰 Receita</option>
+          <option value="🔧 Manutenção">🔧 Manutenção</option>
+        </select>
+      </div>
+
+      <button class="btn-confirm" onclick="adicionarLancamento()">Confirmar</button>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- ══════════════ GUIDE PANEL ══════════════ -->
+<div class="guide">
+  <h3>🎓 AULA 2 — GUIA DO ALUNO</h3>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-text"><strong>Explore as abas</strong> do protótipo: Dashboard, Cliente e Relatório.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-text"><strong>Aba Cliente:</strong> os dados do XML já estão carregados. Clique em <em>"Importar compra"</em>.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-text"><strong>Botão +</strong> no dashboard para adicionar novos lançamentos (débito ou crédito).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-text"><strong>Aba Relatório:</strong> veja o resumo e exporte os dados em JSON.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-text"><strong>Publique:</strong> salve o arquivo .html e suba no GitHub Pages gratuitamente.</div>
+  </div>
+
+  <div style="margin-top:16px;font-size:10px;font-family:var(--font-mono);color:var(--muted);letter-spacing:1px;text-transform:uppercase">XML Importado</div>
+  <div class="xml-block">
+    <span class="tag">&lt;MEI&gt;</span><br>
+    &nbsp;<span class="tag">&lt;Cliente&gt;</span><br>
+    &nbsp;&nbsp;<span class="tag">&lt;Nome&gt;</span><span class="val">Tanmay</span><span class="tag">&lt;/Nome&gt;</span><br>
+    &nbsp;&nbsp;<span class="tag">&lt;Email&gt;</span><span class="val">tanmay@xyz.com</span><span class="tag">&lt;/Email&gt;</span><br>
+    &nbsp;&nbsp;<span class="tag">&lt;compra&gt;</span><br>
+    &nbsp;&nbsp;&nbsp;<span class="tag">&lt;item&gt;</span><span class="val">Gasolina</span><span class="tag">&lt;/item&gt;</span><br>
+    &nbsp;&nbsp;&nbsp;<span class="tag">&lt;valor&gt;</span><span class="val">200</span><span class="tag">&lt;/valor&gt;</span><br>
+    &nbsp;&nbsp;&nbsp;<span class="tag">&lt;data&gt;</span><span class="val">05/05/2026</span><span class="tag">&lt;/data&gt;</span><br>
+    &nbsp;&nbsp;<span class="tag">&lt;/compra&gt;</span><br>
+    &nbsp;<span class="tag">&lt;/Cliente&gt;</span><br>
+    <span class="tag">&lt;/MEI&gt;</span>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let lancamentos = [];
+let tipoAtual = 'debit';
+let saldo = 0, totalCred = 0, totalDeb = 0;
+
+// ── XML DATA (pré-carregado) ──
+const xmlData = {
+  nome: 'Tanmay Patil',
+  tel: '1234567890',
+  email: 'tanmaypatil@xyz.com',
+  cidade: 'Bangalore',
+  estado: 'Karnataka',
+  zip: '560212',
+  compra: { item: 'Gasolina', valor: 200, data: '05/05/2026' }
+};
+
+// ── TABS ──
+function switchTab(tab) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.querySelector(`.tab:nth-child(${tab==='dashboard'?1:tab==='cliente'?2:3})`).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'relatorio') renderRelatorio();
+}
+
+// ── DRAWER ──
+function openDrawer() {
+  document.getElementById('drawerOverlay').classList.add('open');
+  // set today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('inData').value = today;
+  setTimeout(() => document.getElementById('inDesc').focus(), 300);
+}
+function closeDrawer() { document.getElementById('drawerOverlay').classList.remove('open'); }
+function closeDrawerOutside(e) { closeDrawer(); }
+
+function setType(t) {
+  tipoAtual = t;
+  document.getElementById('btnDebit').classList.toggle('active', t === 'debit');
+  document.getElementById('btnDebit').classList.toggle('debit', t === 'debit');
+  document.getElementById('btnCredit').classList.toggle('active', t === 'credit');
+  document.getElementById('btnCredit').classList.toggle('credit', t === 'credit');
+}
+
+// ── ADD TRANSACTION ──
+function adicionarLancamento() {
+  const desc = document.getElementById('inDesc').value.trim();
+  const valorRaw = parseFloat(document.getElementById('inValor').value);
+  const data = document.getElementById('inData').value;
+  const cat = document.getElementById('inCategoria').value;
+
+  if (!desc || !valorRaw || valorRaw <= 0) {
+    alert('Preencha descrição e valor.');
+    return;
+  }
+
+  const tx = {
+    id: Date.now(),
+    desc, valor: valorRaw, data,
+    categoria: cat,
+    tipo: tipoAtual
+  };
+
+  lancamentos.unshift(tx);
+  recalcular();
+  renderList();
+  closeDrawer();
+  document.getElementById('inDesc').value = '';
+  document.getElementById('inValor').value = '';
+}
+
+function importarCompraXML() {
+  const tx = {
+    id: Date.now(),
+    desc: xmlData.compra.item,
+    valor: xmlData.compra.valor,
+    data: xmlData.compra.data,
+    categoria: '⛽ Combustível',
+    tipo: 'debit'
+  };
+  lancamentos.unshift(tx);
+  recalcular();
+  renderList();
+  switchTab('dashboard');
+  setTimeout(() => alert('✅ Compra importada do XML com sucesso!'), 200);
+}
+
+// ── RECALCULATE ──
+function recalcular() {
+  saldo = 0; totalCred = 0; totalDeb = 0;
+  lancamentos.forEach(tx => {
+    if (tx.tipo === 'credit') { saldo += tx.valor; totalCred += tx.valor; }
+    else { saldo -= tx.valor; totalDeb += tx.valor; }
+  });
+
+  document.getElementById('saldoDisplay').textContent = fmt(saldo);
+  document.getElementById('totalCreditos').textContent = fmt(totalCred);
+  document.getElementById('totalDebitos').textContent = fmt(totalDeb);
+  document.getElementById('qtyItems').textContent = lancamentos.length;
+  document.getElementById('badgeCount').textContent = lancamentos.length;
+  document.getElementById('txCount').textContent = lancamentos.length + ' lançamento' + (lancamentos.length !== 1 ? 's' : '');
+
+  const card = document.getElementById('balanceCard');
+  card.classList.toggle('negative', saldo < 0);
+}
+
+// ── RENDER LIST ──
+function renderList() {
+  const list = document.getElementById('txList');
+  const empty = document.getElementById('txEmpty');
+
+  if (lancamentos.length === 0) {
+    empty.style.display = 'block';
+    list.querySelectorAll('.tx-item').forEach(el => el.remove());
+    return;
+  }
+  empty.style.display = 'none';
+  list.querySelectorAll('.tx-item').forEach(el => el.remove());
+
+  lancamentos.forEach(tx => {
+    const div = document.createElement('div');
+    div.className = 'tx-item';
+    div.innerHTML = `
+      <div class="tx-left">
+        <div class="tx-icon">${tx.categoria.split(' ')[0]}</div>
+        <div>
+          <div class="tx-name">${tx.desc}</div>
+          <div class="tx-date">${tx.data || '—'} · ${tx.categoria.split(' ').slice(1).join(' ')}</div>
+        </div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-val ${tx.tipo}">${tx.tipo === 'debit' ? '-' : '+'}${fmt(tx.valor)}</div>
+        <span class="tx-type ${tx.tipo}">${tx.tipo === 'debit' ? 'DÉBITO' : 'CRÉDITO'}</span>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ── CLIENT SAVE ──
+function salvarCliente() {
+  const nome = document.getElementById('editNome').value.trim();
+  const tel = document.getElementById('editTel').value.trim();
+  const cep = document.getElementById('editCep').value.trim();
+  if (nome) {
+    document.getElementById('clientNome').textContent = nome;
+    document.getElementById('clientAvatar').textContent = nome[0].toUpperCase();
+  }
+  if (tel) document.getElementById('clientTel').textContent = tel;
+  if (cep) {
+    const cur = document.getElementById('clientEstado').textContent.split('·')[0].trim();
+    document.getElementById('clientEstado').textContent = cur + ' · ' + cep;
+  }
+  alert('✅ Dados do cliente atualizados!');
+}
+
+// ── RELATORIO ──
+function renderRelatorio() {
+  const resumo = document.getElementById('resumoMensal');
+  const lista = document.getElementById('relatorioLista');
+
+  if (lancamentos.length === 0) {
+    resumo.innerHTML = '<span style="color:var(--muted)">Nenhum lançamento registrado.</span>';
+    lista.innerHTML = '<span style="color:var(--muted)">Sem dados.</span>';
+    return;
+  }
+
+  resumo.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><div style="font-size:9px;color:var(--muted);font-family:var(--font-mono)">ENTRADAS</div><div style="font-size:18px;font-weight:800;color:var(--accent);font-family:var(--font-mono)">${fmt(totalCred)}</div></div>
+      <div><div style="font-size:9px;color:var(--muted);font-family:var(--font-mono)">SAÍDAS</div><div style="font-size:18px;font-weight:800;color:var(--accent2);font-family:var(--font-mono)">${fmt(totalDeb)}</div></div>
+      <div style="grid-column:span 2"><div style="font-size:9px;color:var(--muted);font-family:var(--font-mono)">SALDO LÍQUIDO</div><div style="font-size:22px;font-weight:800;font-family:var(--font-mono);color:${saldo>=0?'var(--accent)':'var(--accent2)'}">${fmt(saldo)}</div></div>
+    </div>
+  `;
+
+  lista.innerHTML = lancamentos.map(tx => `
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:12px">${tx.categoria.split(' ')[0]} ${tx.desc}</div>
+      <div style="font-size:12px;font-family:var(--font-mono);color:${tx.tipo==='debit'?'var(--accent2)':'var(--accent)'}">${tx.tipo==='debit'?'-':'+'}${fmt(tx.valor)}</div>
+    </div>
+  `).join('');
+}
+
+// ── EXPORT ──
+function exportarJSON() {
+  const payload = {
+    cliente: xmlData,
+    lancamentos,
+    saldo,
+    exportadoEm: new Date().toLocaleString('pt-BR')
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mei-finance-export.json';
+  a.click();
+}
+
+// ── FORMAT ──
+function fmt(v) {
+  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+</script>
+
+</body>
+</html>
